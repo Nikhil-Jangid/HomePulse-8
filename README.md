@@ -2,6 +2,8 @@
 
 8-channel smart home controller using an ESP32 DevKit V1 and ESP RainMaker. Control 8 relays from the phone app, by voice or from wall switches.
 
+> **In daily use:** HomePulse-8 has been running 24/7 in my home for the past 6–7 months.
+
 ![Assembled board](images/assembled-top.jpg)
 
 *Assembled prototype. Its printed labels differ from the v1.0 PCB files, and the optional push buttons are not fitted.*

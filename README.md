@@ -37,18 +37,7 @@
 
 ## System overview
 
-```mermaid
-flowchart LR
-    Voice["Alexa / Google Assistant"] --> Cloud["ESP RainMaker cloud"]
-    App["RainMaker app"] <--> Cloud
-    Cloud <-->|Wi-Fi| ESP["ESP32 DevKit V1"]
-    SW["Wall switches / S1 to S8 buttons"] -->|8 inputs| ESP
-    ESP -->|8 outputs| DRV["PC817 + BC547 drivers"]
-    DRV --> RLY["8 relays"]
-    RLY --> Loads["Loads K1 to K8"]
-    PSU["5 V supply"] --> ESP
-    PSU --> DRV
-```
+![System block diagram](images/block-diagram.png)
 
 ## Pin map
 
@@ -87,6 +76,8 @@ Relay outputs are active-low. Each status LED is in series with its relay signal
 
 ## Getting started
 
+**Power:** use a 5 V DC, 2 to 3 A adapter connected to DCIN1. Use the ESP32's USB port for uploading code, not for running the relays. Unplug the adapter before connecting USB.
+
 1. Open the `.ino` file in the Arduino IDE with ESP32 board support installed.
 2. Select the board **DOIT ESP32 DEVKIT V1** and the partition scheme **RainMaker**, then upload.
 3. Open the Serial Monitor at 115200 baud and scan the QR code with the ESP RainMaker app.
@@ -115,7 +106,7 @@ Only the relay's normally open contact is wired to the terminals, so loads stay 
 
 **Isolation.** The relay is the barrier between mains and the control circuit. The PC817 separates the ESP32 from the coil circuit only when both JD jumpers are removed and the ESP32 has its own supply. With the jumpers fitted, both sides share 5 V and GND.
 
-**Power supply.** The board needs regulated 5 V DC at DCIN1. Eight relay coils draw about 0.6 A in total (about 70 mA each), plus the ESP32's Wi-Fi peaks, so a 5 V 2 A supply is a sensible choice. The board has no reverse-polarity protection.
+**Power supply.** The board runs on 5 V DC. Power it through DCIN1 with a regulated 5 V, 2 to 3 A adapter, and follow the + and - markings because there is no reverse-polarity protection. Never connect mains directly to DCIN1. The relays have 5 V coils; all eight draw about 0.6 A together, and the rest covers the ESP32 and its Wi-Fi peaks. Fit both JD jumpers so the adapter also powers the ESP32.
 
 **Mains tracks.** The relay contact tracks are 2.5 mm wide, on the bottom layer only. With standard 1 oz copper, the IPC-2221 formula gives about 4.6 A for a 10 °C rise, or 6.3 A for 20 °C. The relays are marked 10 A, but the board should not be used at that current.
 

@@ -138,4 +138,4 @@ This repository is AI-assisted. AI was used to proofread the code and write the 
 
 ## License
 
-The firmware and documentation written for this project are released under the [MIT License](LICENSE). The license does not cover material that belongs to Tech StudyCell, including the original PCB design.
+The firmware and documentation written for this project are released under the [MIT License](LICENSE). The license does not cover material that belongs to Tech StudyCell.

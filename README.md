@@ -6,6 +6,12 @@
 
 *Assembled prototype. Its printed labels differ from the v1.0 PCB files, and the optional push buttons are not fitted.*
 
+| PCB render, top | PCB render, bottom |
+|---|---|
+| ![PCB render, top](images/board-top.png) | ![PCB render, bottom](images/board-bottom.png) |
+
+*Renders of the v1.0 PCB files.*
+
 ## Features
 
 - Control 8 relays from the ESP RainMaker app with real-time feedback
@@ -46,21 +52,13 @@ Wall switches are enabled by default. To use an on-board button, set its channel
 
 ## PCB
 
-![PCB render](images/board-top.png)
-
-*Render of the v1.0 PCB files.*
-
-| Top silkscreen | Bottom view |
-|---|---|
-| ![Top silkscreen](images/top-silkscreen.png) | ![Bottom view](images/board-bottom.png) |
-
 | Top copper | Bottom copper |
 |---|---|
 | ![Top copper](images/top-copper.png) | ![Bottom copper](images/bottom-copper.png) |
 
-| Assembled board, solder side |
-|---|
-| ![Solder side](images/assembled-bottom.jpg) |
+| Top silkscreen | Assembled board, solder side |
+|---|---|
+| ![Top silkscreen](images/top-silkscreen.png) | ![Solder side](images/assembled-bottom.jpg) |
 
 > **Warning:** Relay outputs may carry mains voltage. Disconnect power before touching the board.
 

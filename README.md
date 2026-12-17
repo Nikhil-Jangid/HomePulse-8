@@ -114,19 +114,19 @@ Only the relay's normally open contact is wired to the terminals, so loads stay 
 
 > **Warning:** Mains voltage can kill. Copper gaps measured from the PCB files are as small as 2.0 mm between relay contacts and the control circuit, and 2.3 mm between contacts. At 230 V, about 5 mm is typically required for reinforced insulation, so this board should not be treated as safely isolated from mains. It is not safety certified. Disconnect power before touching it.
 
-## Bugs fixed
+## Bugs I found and fixed
 
-Problems found in the original 8-relay code and an earlier 4-relay version, and how this firmware solves them:
+I started from the Tech StudyCell reference code. While working with it I found these problems, and this is how I solved each one in HomePulse-8:
 
-| Problem | Cause | Fix |
+| Problem I found | Why it happened | How I solved it |
 |---|---|---|
-| Relays could turn on by themselves at power-up | The code assumed every switch was open at boot, so a closed switch looked like a new action | Read the real switch positions at boot, after the pull-ups settle |
-| Wall switches stopped working while the reset button was held | The reset code waited in a loop until the button was released | Time the button press without blocking the main loop |
-| Electrical noise could toggle a relay | The earlier debounce accepted the first change, then ignored input for 50 ms | Accept a change only after the input is stable for 50 ms |
-| Relays could click at startup | Pins became outputs before their level was set, and low means on | Set the level first, then enable the output |
-| A wall switch sometimes needed two flips after app use | Switch position, not movement, set the relay state | Toggle the relay on every flip |
-| Boards could not be told apart during pairing | Every board used the same Bluetooth name | Build the name from the chip's MAC address |
-| Time sync restarted about 10 times per second | `configTime()` was called on every loop while online | Removed the repeated call |
+| Relays could turn on by themselves at power-up | The reference code assumed every switch was open at boot, so a closed switch looked like a new action | I read the real switch positions at boot, after the pull-ups settle |
+| Wall switches stopped working while the reset button was held | The reset code waited in a loop until the button was released | I time the button press without blocking the main loop |
+| Switch bounce and noise could trigger a relay | The reference code had no debounce. My first fix, in a 4-relay version, still reacted to short noise spikes | I accept a change only after the input is stable for 50 ms |
+| Relays could click at startup | Pins became outputs before their level was set, and low means on | I set the level first, then enable the output |
+| A wall switch sometimes needed two flips after app use | The relay followed the switch position, not its movement | I toggle the relay on every flip |
+| Boards could not be told apart during pairing | Every board used the same Bluetooth name | I build the name from the chip's MAC address |
+| Time sync restarted about 10 times per second | `configTime()` was called on every loop while online | I removed the repeated call |
 
 ## Credits
 

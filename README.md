@@ -33,6 +33,47 @@
 - **Non-blocking reset button:** switches keep working while it is held
 - **Simpler code:** all 8 channels share the same code, with settings grouped at the top
 
+## System overview
+
+```mermaid
+flowchart LR
+    Voice["Alexa / Google Assistant"] --> Cloud["ESP RainMaker cloud"]
+    App["RainMaker app"] <--> Cloud
+    Cloud <-->|Wi-Fi| ESP["ESP32 DevKit V1"]
+    SW["Wall switches / S1 to S8 buttons"] -->|8 inputs| ESP
+    ESP -->|8 outputs| DRV["PC817 + BC547 drivers"]
+    DRV --> RLY["8 relays"]
+    RLY --> Loads["Loads K1 to K8"]
+    PSU["5 V supply"] --> ESP
+    PSU --> DRV
+```
+
+## Pin map
+
+| Channel | Relay GPIO | Status LED | Switch input GPIO | On-board button |
+|---:|---:|---|---:|---|
+| 1 | 23 | IN1 | 13 | S1 |
+| 2 | 22 | IN2 | 12 | S2 |
+| 3 | 21 | IN3 | 14 | S3 |
+| 4 | 19 | IN4 | 27 | S4 |
+| 5 | 18 | IN5 | 33 | S5 |
+| 6 | 5 | IN6 | 32 | S6 |
+| 7 | 25 | IN7 | 15 | S7 |
+| 8 | 26 | IN8 | 4 | S8 |
+
+| Other function | GPIO |
+|---|---:|
+| Wi-Fi LED | 2 |
+| BOOT button (reset) | 0 |
+| DHT11 data* | 16 |
+| CMODE button* | 17 |
+| LDR* | 34 |
+| IR receiver* | 35 |
+
+Relay outputs are active-low. Each status LED is in series with its relay signal, so it needs no extra GPIO. Switches and buttons connect their input to GND.
+
+\* Wired on the PCB but not used by firmware v1.0.
+
 ## Files
 
 | File | Description |
@@ -40,6 +81,7 @@
 | `HomePulse8_RainMaker_8Relay.ino` | Firmware |
 | `HomePulse-8_gerbers.zip` | PCB Gerber files |
 | `HomePulse-8_BOM.xlsx` | Parts list |
+| `LICENSE` | MIT license |
 
 ## Getting started
 
@@ -60,7 +102,38 @@ Wall switches are enabled by default. To use an on-board button, set its channel
 |---|---|
 | ![Top silkscreen](images/top-silkscreen.png) | ![Solder side](images/assembled-bottom.jpg) |
 
-> **Warning:** Relay outputs may carry mains voltage. Disconnect power before touching the board.
+## Hardware design notes
+
+**Relay driver.** Each channel works in two stages:
+
+1. VCC → resistor → PC817 LED → status LED → GPIO. The channel turns on when the GPIO goes low.
+2. The PC817 output drives a BC547 through a base resistor, and the BC547 switches the 5 V relay coil. A diode across the coil absorbs the voltage spike at turn-off.
+
+Only the relay's normally open contact is wired to the terminals, so loads stay off when the board has no power.
+
+**Isolation.** The relay is the barrier between mains and the control circuit. The PC817 separates the ESP32 from the coil circuit only when both JD jumpers are removed and the ESP32 has its own supply. With the jumpers fitted, both sides share 5 V and GND.
+
+**Power supply.** The board needs regulated 5 V DC at DCIN1. Eight relay coils draw about 0.6 A in total (about 70 mA each), plus the ESP32's Wi-Fi peaks, so a 5 V 2 A supply is a sensible choice. The board has no reverse-polarity protection.
+
+**Mains tracks.** The relay contact tracks are 2.5 mm wide, on the bottom layer only. With standard 1 oz copper, the IPC-2221 formula gives about 4.6 A for a 10 °C rise, or 6.3 A for 20 °C. The relays are marked 10 A, but the board should not be used at that current.
+
+**Fuse and safety.** There is no fuse or surge protection on the board. Add a fuse sized for the wiring and load, and use a closed, insulated enclosure.
+
+> **Warning:** Mains voltage can kill. Copper gaps measured from the PCB files are as small as 2.0 mm between relay contacts and the control circuit, and 2.3 mm between contacts. At 230 V, about 5 mm is typically required for reinforced insulation, so this board should not be treated as safely isolated from mains. It is not safety certified. Disconnect power before touching it.
+
+## Bugs fixed
+
+Problems found in the original 8-relay code and an earlier 4-relay version, and how this firmware solves them:
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Relays could turn on by themselves at power-up | The code assumed every switch was open at boot, so a closed switch looked like a new action | Read the real switch positions at boot, after the pull-ups settle |
+| Wall switches stopped working while the reset button was held | The reset code waited in a loop until the button was released | Time the button press without blocking the main loop |
+| Electrical noise could toggle a relay | The earlier debounce accepted the first change, then ignored input for 50 ms | Accept a change only after the input is stable for 50 ms |
+| Relays could click at startup | Pins became outputs before their level was set, and low means on | Set the level first, then enable the output |
+| A wall switch sometimes needed two flips after app use | Switch position, not movement, set the relay state | Toggle the relay on every flip |
+| Boards could not be told apart during pairing | Every board used the same Bluetooth name | Build the name from the chip's MAC address |
+| Time sync restarted about 10 times per second | `configTime()` was called on every loop while online | Removed the repeated call |
 
 ## Credits
 
@@ -69,3 +142,7 @@ Developed by **Nikhilesh Jangid**, using the 8-relay ESP32 board and tutorial vi
 ## AI assistance
 
 This repository is AI-assisted. AI was used to proofread the code and write the comments in it. The documentation was created entirely by AI, based on the work done in this project.
+
+## License
+
+The firmware and documentation written for this project are released under the [MIT License](LICENSE). The license does not cover material that belongs to Tech StudyCell, including the original PCB design.
